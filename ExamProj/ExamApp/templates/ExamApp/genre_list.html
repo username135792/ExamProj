@@ -1,0 +1,26 @@
+{% extends 'ExamApp/base.html' %}
+
+{% block title %}Books by Genre - Book Library{% endblock %}
+
+{% block content %}
+    <h1>Books by Genre</h1>
+    <p style="color: #7f8c8d; margin-bottom: 20px;">Browse books organized by genre. Click on a genre to see all books in that category.</p>
+
+    {% if genres %}
+        <ul class="item-list">
+            {% for genre in genres %}
+                <li>
+                    <a href="{% url 'books_by_genre' genre.id %}">{{ genre.name }}</a>
+                    {% if genre.description %}
+                        <p style="margin-top: 10px;">{{ genre.description }}</p>
+                    {% endif %}
+                    <div class="meta">
+                        <strong>Books in this genre:</strong> {{ genre.books.count }}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No genres available.</p>
+    {% endif %}
+{% endblock %}

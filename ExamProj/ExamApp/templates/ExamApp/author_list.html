@@ -1,0 +1,52 @@
+{% extends 'ExamApp/base.html' %}
+
+{% block title %}Authors - Book Library{% endblock %}
+
+{% block content %}
+    <h1>All Authors</h1>
+    <p style="color: #7f8c8d; margin-bottom: 20px;">Browse our collection of authors. Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+
+    {% if page_obj %}
+        <ul class="item-list">
+            {% for author in page_obj %}
+                <li>
+                    <a href="{% url 'author_detail' author.id %}">{{ author.name }}</a>
+                    {% if author.bio %}
+                        <p style="margin-top: 10px;">{{ author.bio|truncatewords:30 }}</p>
+                    {% endif %}
+                    <div class="meta">
+                        <strong>Books:</strong> {{ author.books.count }}<br>
+                        {% if author.birth_date %}
+                            <strong>Born:</strong> {{ author.birth_date }}
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No authors available.</p>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo; First</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

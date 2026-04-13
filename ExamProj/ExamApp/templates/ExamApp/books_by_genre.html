@@ -1,0 +1,55 @@
+{% extends 'ExamApp/base.html' %}
+
+{% block title %}{{ genre.name }} Books - Book Library{% endblock %}
+
+{% block content %}
+    <h1>{{ genre.name }} Books</h1>
+    <p style="color: #7f8c8d; margin-bottom: 20px;">
+        Browse all books in the {{ genre.name }} genre. Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        {% if genre.description %}<br>{{ genre.description }}{% endif %}
+    </p>
+
+    <a href="{% url 'genre_list' %}" style="display: inline-block; margin-bottom: 20px; padding: 8px 16px; background-color: #7f8c8d; color: white; text-decoration: none; border-radius: 4px;">← Back to All Genres</a>
+
+    {% if page_obj %}
+        <ul class="item-list">
+            {% for book in page_obj %}
+                <li>
+                    <a href="#">{{ book.title }}</a>
+                    <div class="meta">
+                        <strong>Author:</strong> {{ book.author.name }}<br>
+                        <strong>Published:</strong> {% if book.published_date %}{{ book.published_date }}{% else %}Unknown{% endif %}
+                    </div>
+                    {% if book.summary %}
+                        <p style="margin-top: 10px;">{{ book.summary|truncatewords:30 }}</p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No books available in this genre.</p>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo; First</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

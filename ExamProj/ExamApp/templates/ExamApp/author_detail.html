@@ -1,0 +1,74 @@
+{% extends 'ExamApp/base.html' %}
+
+{% block title %}{{ author.name }} - Book Library{% endblock %}
+
+{% block content %}
+    <h1>{{ author.name }}</h1>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-bottom: 30px;">
+        <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
+            <h2>Author Information</h2>
+            {% if author.birth_date %}
+                <p><strong>Born:</strong> {{ author.birth_date }}</p>
+            {% endif %}
+            <p><strong>Total Books:</strong> {{ author.books.count }}</p>
+        </div>
+
+        <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
+            <h2>Biography</h2>
+            {% if author.bio %}
+                <p>{{ author.bio }}</p>
+            {% else %}
+                <p style="color: #7f8c8d;">No biography available for this author.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{% url 'author_list' %}" style="display: inline-block; margin-bottom: 20px; padding: 8px 16px; background-color: #7f8c8d; color: white; text-decoration: none; border-radius: 4px;">← Back to All Authors</a>
+
+    <h2>Books by {{ author.name }}</h2>
+    <p style="color: #7f8c8d; margin-bottom: 20px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+
+    {% if page_obj %}
+        <ul class="item-list">
+            {% for book in page_obj %}
+                <li>
+                    <a href="#">{{ book.title }}</a>
+                    <div class="meta">
+                        <strong>Genre:</strong> {% if book.genre %}{{ book.genre.name }}{% else %}Not specified{% endif %}<br>
+                        <strong>Published:</strong> {% if book.published_date %}{{ book.published_date }}{% else %}Unknown{% endif %}<br>
+                        {% if book.isbn %}<strong>ISBN:</strong> {{ book.isbn }}{% endif %}
+                    </div>
+                    {% if book.summary %}
+                        <p style="margin-top: 10px;">{{ book.summary|truncatewords:30 }}</p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No books available for this author.</p>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo; First</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
